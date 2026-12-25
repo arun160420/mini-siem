@@ -93,6 +93,12 @@ docker compose -f docker-compose.prod.yml up --build -d
 - `SIEM_SECURE_COOKIES=true` (HTTPS-only session cookies)
 - Caddy reverse proxy terminating TLS with HSTS and streaming SSE (`flush_interval -1`)
 
+### Cloud Docker Hosts (Persistent Disk)
+Ready-to-use manifests are included for managed container hosts:
+- **Railway:** [railway.json](railway.json) — connect this GitHub repo, attach a volume mounted at `/app/data`, and set `SIEM_PROD_MODE=true`, `SIEM_SECURE_COOKIES=true`.
+- **Render:** [render.yaml](render.yaml) — create a new **Blueprint** from this GitHub repo (attaches a 1 GB persistent disk at `/app/data` with HTTPS + healthcheck).
+- **Fly.io:** [fly.toml](fly.toml) — run `fly launch --no-deploy --copy-config`, `fly volumes create siem_data --size 1`, then `fly deploy`.
+
 ### Forwarding Logs with a Scoped `ingest` API Key
 Generate an `ingest`-scoped key in **Access & Audit → Scoped API Keys**, then ship logs from any host over HTTPS:
 
