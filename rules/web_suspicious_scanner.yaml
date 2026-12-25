@@ -1,0 +1,22 @@
+id: web_suspicious_scanner
+title: Known Security Scanner User-Agent
+description: Identifies automated vulnerability scanners (sqlmap, nikto, nuclei, gobuster, dirbuster, ffuf, nmap).
+severity: low
+type: match
+enabled: true
+group_by: src_ip
+cooldown_seconds: 180
+mitre:
+  tactic: Reconnaissance (TA0043)
+  technique: T1595.002 - Vulnerability Scanning
+tags:
+  - web
+  - scanner
+  - recon
+conditions:
+  - field: source_type
+    op: equals
+    value: web
+  - field: user_agent
+    op: regex
+    value: '\b(sqlmap|nikto|nuclei|gobuster|dirbuster|ffuf|masscan|nmap scripting|acunetix|wpscan)\b'

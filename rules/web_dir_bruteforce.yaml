@@ -1,0 +1,25 @@
+id: web_dir_bruteforce
+title: Web Directory Enumeration Burst
+description: Detects a single source IP generating 404 responses on 8 or more distinct paths within 60 seconds.
+severity: medium
+type: threshold
+enabled: true
+group_by: src_ip
+distinct_field: http_path
+window_seconds: 60
+threshold: 8
+cooldown_seconds: 180
+mitre:
+  tactic: Reconnaissance (TA0043)
+  technique: "T1595.003 - Active Scanning: Wordlist Scanning"
+tags:
+  - web
+  - recon
+  - enumeration
+conditions:
+  - field: source_type
+    op: equals
+    value: web
+  - field: http_status
+    op: equals
+    value: 404

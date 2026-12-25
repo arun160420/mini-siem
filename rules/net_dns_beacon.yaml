@@ -1,0 +1,28 @@
+id: net_dns_beacon
+title: Suspicious High-Entropy DNS Query (DGA / Tunneling)
+description: Detects unusually long, high-entropy DNS subdomains commonly used for DNS tunneling or C2 beaconing.
+severity: high
+type: match
+enabled: true
+group_by: src_ip
+cooldown_seconds: 120
+mitre:
+  tactic: Command and Control (TA0011)
+  technique: "T1071.004 - Application Layer Protocol: DNS"
+tags:
+  - dns
+  - c2
+  - tunneling
+conditions:
+  - field: source_type
+    op: equals
+    value: dns
+  - field: event_action
+    op: equals
+    value: dns_query
+  - field: dns_query
+    op: min_length
+    value: 24
+  - field: dns_query
+    op: min_entropy
+    value: 3.7

@@ -1,0 +1,25 @@
+id: cloud_root_console_login
+title: AWS Root Account Console Login
+description: Alerts whenever the AWS Root account signs into the Management Console.
+severity: critical
+type: match
+enabled: true
+group_by: src_ip
+cooldown_seconds: 300
+mitre:
+  tactic: Initial Access (TA0001)
+  technique: "T1078.004 - Valid Accounts: Cloud Accounts"
+tags:
+  - cloud
+  - aws
+  - root
+conditions:
+  - field: source_type
+    op: equals
+    value: cloudtrail
+  - field: event_action
+    op: equals
+    value: ConsoleLogin
+  - field: metadata.identity_type
+    op: equals
+    value: Root

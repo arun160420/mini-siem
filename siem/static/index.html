@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mini-SIEM | Sunlit Security Studio</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Auth Gate (First-Run Admin Setup or Login) -->
+  <div id="auth-screen" class="auth-screen hidden">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="brand-mark" aria-hidden="true">S</div>
+        <div>
+          <h1 id="auth-title" class="serif-display">Sign in to Mini-SIEM</h1>
+          <p id="auth-subtitle" class="muted">Sunlit Security Studio</p>
+        </div>
+      </div>
+
+      <div id="auth-error" class="alert-banner hidden"></div>
+
+      <form id="auth-form" class="auth-form" autocomplete="on">
+        <div>
+          <label for="auth-username">Username</label>
+          <input id="auth-username" name="username" type="text" required minlength="3" maxlength="40" autocomplete="username" placeholder="admin" />
+        </div>
+        <div>
+          <label for="auth-password">Password</label>
+          <input id="auth-password" name="password" type="password" required minlength="8" autocomplete="current-password" placeholder="At least 8 characters" />
+        </div>
+        <button id="auth-submit" class="btn btn-primary auth-submit" type="submit">Sign In</button>
+      </form>
+      <p id="auth-hint" class="auth-hint"></p>
+    </div>
+  </div>
+
+  <!-- Main Terracotta Courtyard App Shell (Floating Top Pill Nav) -->
+  <div id="app-shell" class="app-shell hidden">
+    <div class="page-frame">
+      <header class="courtyard-header">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">S</div>
+          <div>
+            <div class="brand-title serif-display">Mini-SIEM</div>
+            <div class="brand-sub" id="mode-subtitle">Sunlit Security Studio</div>
+          </div>
+        </div>
+
+        <nav class="pill-nav" aria-label="Primary Navigation">
+          <button class="nav-item active" data-view="overview" type="button">Overview</button>
+          <button class="nav-item" data-view="alerts" type="button">
+            <span>Alerts</span>
+            <span class="nav-badge" id="nav-open-alerts">0</span>
+          </button>
+          <button class="nav-item" data-view="events" type="button">Events</button>
+          <button class="nav-item" data-view="rules" type="button">
+            <span>Rules</span>
+            <span class="nav-pill" id="nav-rule-count">0</span>
+          </button>
+          <button class="nav-item" id="nav-simulator" data-view="simulator" type="button">Simulator</button>
+          <button class="nav-item" data-view="pipeline" type="button">Pipeline</button>
+          <button class="nav-item hidden" id="nav-admin" data-view="admin" type="button">Access</button>
+        </nav>
+
+        <div class="header-right">
+          <span class="badge sev-info" id="mode-badge">LAB</span>
+          <span class="live-chip" id="live-status">
+            <span class="live-dot"></span>
+            <span id="live-status-text">LIVE</span>
+          </span>
+          <div class="user-pill">
+            <span class="user-name" id="sidebar-username">-</span>
+            <span class="badge st-dry_run" id="sidebar-role">-</span>
+            <button class="user-logout" id="btn-logout" type="button" title="Sign out">Sign out</button>
+          </div>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- OVERVIEW VIEW -->
+        <section id="view-overview" class="view active">
+          <div class="welcome-bar">
+            <div>
+              <h1 id="page-title" class="serif-display">Good evening</h1>
+              <p class="muted" id="overview-subtitle">Checking telemetry posture across your active sources...</p>
+            </div>
+            <div class="welcome-actions">
+              <span class="updated-at" id="last-updated">Syncing...</span>
+              <button class="btn btn-ghost" id="btn-refresh" type="button">Refresh</button>
+              <button class="btn btn-primary" id="btn-quick-demo" type="button">Run Full Demo</button>
+            </div>
+          </div>
+
+          <!-- Signature Terracotta Courtyard Radial Gauge Row -->
+          <div class="gauge-grid">
+            <article class="gauge-card">
+              <svg viewBox="0 0 68 68" class="gauge-svg" aria-hidden="true">
+                <circle cx="34" cy="34" r="26" fill="none" stroke="#efe2d2" stroke-width="7.5" />
+                <circle id="gauge-pressure-ring" cx="34" cy="34" r="26" fill="none" stroke="#c25f41" stroke-width="7.5" stroke-dasharray="163.36" stroke-dashoffset="163.36" stroke-linecap="round" transform="rotate(-90 34 34)" />
+                <text id="gauge-pressure-text" x="34" y="38.5" text-anchor="middle" font-size="13" font-weight="700" fill="#332018">0%</text>
+              </svg>
+              <div>
+                <div class="gauge-label">Alert Pressure</div>
+                <div class="gauge-value serif-display" id="kpi-open">0 Open</div>
+                <div class="gauge-sub" id="kpi-crit-breakdown">0 critical · 0 high</div>
+              </div>
+            </article>
+
+            <article class="gauge-card">
+              <svg viewBox="0 0 68 68" class="gauge-svg" aria-hidden="true">
+                <circle cx="34" cy="34" r="26" fill="none" stroke="#e4e8dc" stroke-width="7.5" />
+                <circle id="gauge-rules-ring" cx="34" cy="34" r="26" fill="none" stroke="#647a52" stroke-width="7.5" stroke-dasharray="163.36" stroke-dashoffset="0" stroke-linecap="round" transform="rotate(-90 34 34)" />
+                <text id="gauge-rules-text" x="34" y="38.5" text-anchor="middle" font-size="12" font-weight="700" fill="#332018">0/0</text>
+              </svg>
+              <div>
+                <div class="gauge-label">Rules Active</div>
+                <div class="gauge-value serif-display" id="kpi-rules">0 Active</div>
+                <div class="gauge-sub" id="kpi-total-alerts">0 total alerts logged</div>
+              </div>
+            </article>
+
+            <article class="gauge-card">
+              <svg viewBox="0 0 68 68" class="gauge-svg" aria-hidden="true">
+                <circle cx="34" cy="34" r="26" fill="none" stroke="#f3e6c8" stroke-width="7.5" />
+                <circle id="gauge-sources-ring" cx="34" cy="34" r="26" fill="none" stroke="#d49b2d" stroke-width="7.5" stroke-dasharray="163.36" stroke-dashoffset="163.36" stroke-linecap="round" transform="rotate(-90 34 34)" />
+                <text id="gauge-sources-text" x="34" y="38.5" text-anchor="middle" font-size="13" font-weight="700" fill="#332018">0</text>
+              </svg>
+              <div>
+                <div class="gauge-label">Log Sources</div>
+                <div class="gauge-value serif-display" id="kpi-events">0 Events</div>
+                <div class="gauge-sub" id="kpi-sources">Across 0 telemetry sources</div>
+              </div>
+            </article>
+          </div>
+
+          <!-- Signature Hero Pair: Terracotta Priority Card + Olive Signal Card -->
+          <div class="hero-pair">
+            <article class="hero-card hero-terracotta row-clickable" id="hero-priority-card">
+              <span class="hero-pill" id="hero-priority-badge">Top Priority</span>
+              <h2 class="serif-display" id="hero-priority-title">All quiet in the courtyard</h2>
+              <p class="mono hero-meta" id="hero-priority-meta">No open alerts right now — run the demo or connect a log shipper.</p>
+            </article>
+
+            <article class="hero-card hero-olive">
+              <span class="hero-pill hero-pill-olive">Studio Signal</span>
+              <h2 class="serif-display" id="hero-signal-title">0 Suppressed · 0 Deliveries</h2>
+              <p class="hero-meta" id="hero-signal-meta">Observing 0 unique source IPs with strict CSP &amp; salted scrypt auth enabled.</p>
+            </article>
+          </div>
+
+          <div class="grid-2-wide">
+            <article class="panel">
+              <div class="panel-header">
+                <h2 class="serif-display">Telemetry Timeline (Events vs Alerts)</h2>
+                <div class="legend">
+                  <span><i class="dot dot-olive"></i>Events</span>
+                  <span><i class="dot dot-terra"></i>Alerts</span>
+                </div>
+              </div>
+              <div id="timeline-chart" class="chart-box"></div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-header">
+                <h2 class="serif-display">Alerts by Severity</h2>
+              </div>
+              <div id="severity-bars" class="bar-list"></div>
+            </article>
+          </div>
+
+          <div class="grid-3">
+            <article class="panel">
+              <div class="panel-header"><h2 class="serif-display">Top Alerting Source IPs</h2></div>
+              <div id="top-attackers" class="mini-list"></div>
+            </article>
+            <article class="panel">
+              <div class="panel-header"><h2 class="serif-display">MITRE ATT&amp;CK Coverage</h2></div>
+              <div id="top-mitre" class="mini-list"></div>
+            </article>
+            <article class="panel">
+              <div class="panel-header"><h2 class="serif-display">Events by Source Type</h2></div>
+              <div id="events-by-source" class="bar-list"></div>
+            </article>
+          </div>
+
+          <article class="panel">
+            <div class="panel-header">
+              <h2 class="serif-display">Recent Detections</h2>
+              <button class="btn btn-ghost btn-sm" id="btn-view-all-alerts" type="button">View all alerts</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Severity</th>
+                    <th>Title</th>
+                    <th>Entity</th>
+                    <th>MITRE</th>
+                    <th>Hits</th>
+                    <th>Status</th>
+                    <th>Last Seen</th>
+                  </tr>
+                </thead>
+                <tbody id="recent-alerts-body"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- ALERTS VIEW -->
+        <section id="view-alerts" class="view">
+          <div class="view-heading">
+            <h1 class="serif-display">Alert Triage Queue</h1>
+            <p class="muted">Click any alert row to open evidence, pivot by IP, lookup intel, or export a report.</p>
+          </div>
+          <div class="filter-bar">
+            <input id="alert-search" type="search" placeholder="Search title, entity, IP, MITRE technique..." />
+            <select id="alert-severity-filter">
+              <option value="">All severities</option>
+              <option value="critical">Critical</option>
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+            </select>
+            <select id="alert-status-filter">
+              <option value="">All statuses</option>
+              <option value="new">New</option>
+              <option value="investigating">Investigating</option>
+              <option value="resolved">Resolved</option>
+              <option value="false_positive">False Positive</option>
+            </select>
+            <select id="alert-range-filter">
+              <option value="">All time</option>
+              <option value="15m">Last 15m</option>
+              <option value="1h">Last 1h</option>
+              <option value="24h">Last 24h</option>
+              <option value="7d">Last 7d</option>
+            </select>
+            <button class="btn btn-ghost btn-sm" id="btn-export-alerts-csv" type="button">CSV</button>
+            <button class="btn btn-ghost btn-sm" id="btn-export-alerts-json" type="button">JSON</button>
+            <span class="filter-count" id="alerts-total-label">0 alerts</span>
+          </div>
+
+          <article class="panel no-pad">
+            <div class="table-wrap">
+              <table class="data-table clickable">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Severity</th>
+                    <th>Detection Title</th>
+                    <th>Entity</th>
+                    <th>MITRE Technique</th>
+                    <th>Hits</th>
+                    <th>Status</th>
+                    <th>Last Seen</th>
+                  </tr>
+                </thead>
+                <tbody id="alerts-table-body"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- EVENTS VIEW -->
+        <section id="view-events" class="view">
+          <div class="view-heading">
+            <h1 class="serif-display">Normalized Events Explorer</h1>
+            <p class="muted">Unified telemetry across Linux, Nginx, Suricata, Windows, AWS CloudTrail, GitHub, and Cloudflare.</p>
+          </div>
+          <div class="filter-bar">
+            <input id="event-search" type="search" placeholder="Search raw log, message, IP, path, user, DNS..." />
+            <select id="event-source-filter">
+              <option value="">All sources</option>
+              <option value="auth">auth</option>
+              <option value="web">web</option>
+              <option value="suricata">suricata</option>
+              <option value="windows">windows</option>
+              <option value="cloudtrail">cloudtrail</option>
+              <option value="github">github</option>
+              <option value="cloudflare">cloudflare</option>
+              <option value="dns">dns</option>
+              <option value="network">network</option>
+              <option value="system">system</option>
+              <option value="custom">custom</option>
+            </select>
+            <select id="event-outcome-filter">
+              <option value="">All outcomes</option>
+              <option value="success">success</option>
+              <option value="failure">failure</option>
+              <option value="blocked">blocked</option>
+              <option value="alert">alert</option>
+            </select>
+            <select id="event-range-filter">
+              <option value="">All time</option>
+              <option value="15m">Last 15m</option>
+              <option value="1h">Last 1h</option>
+              <option value="24h">Last 24h</option>
+              <option value="7d">Last 7d</option>
+            </select>
+            <input id="event-ip-filter" type="text" placeholder="Filter exact IP" class="ip-filter-input" />
+            <button class="btn btn-ghost btn-sm" id="btn-export-events-csv" type="button">CSV</button>
+            <button class="btn btn-ghost btn-sm" id="btn-export-events-json" type="button">JSON</button>
+            <span class="filter-count" id="events-total-label">0 events</span>
+          </div>
+
+          <article class="panel no-pad">
+            <div class="table-wrap">
+              <table class="data-table clickable">
+                <thead>
+                  <tr>
+                    <th>Timestamp</th>
+                    <th>Source</th>
+                    <th>Action</th>
+                    <th>Outcome</th>
+                    <th>Source IP</th>
+                    <th>User</th>
+                    <th>Message</th>
+                  </tr>
+                </thead>
+                <tbody id="events-table-body"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- RULES VIEW -->
+        <section id="view-rules" class="view">
+          <div class="section-toolbar">
+            <div>
+              <h1 class="serif-display">Detection Rule Library</h1>
+              <p class="muted">Toggle rules on/off, inspect YAML, or backtest and create custom detections.</p>
+            </div>
+            <div class="row-actions">
+              <button class="btn btn-ghost" id="btn-new-rule" type="button">+ New Custom Rule</button>
+              <button class="btn btn-primary" id="btn-reload-rules" type="button">Reload YAML Rules</button>
+            </div>
+          </div>
+          <div id="rule-errors-box" class="alert-banner hidden"></div>
+          <div id="rules-grid" class="card-grid"></div>
+        </section>
+
+        <!-- SIMULATOR VIEW -->
+        <section id="view-simulator" class="view">
+          <div class="section-toolbar">
+            <div>
+              <h1 class="serif-display">Safe Attack &amp; Baseline Simulator</h1>
+              <p class="muted">Replays synthetic telemetry using RFC 5737 documentation IPs — automatically disabled when <code>SIEM_PROD_MODE=true</code>.</p>
+            </div>
+            <button class="btn btn-danger" id="btn-reset-lab" type="button">Reset Lab Data</button>
+          </div>
+          <div id="sim-feedback" class="info-banner hidden"></div>
+          <div id="scenarios-grid" class="card-grid"></div>
+
+          <article class="panel mt-18">
+            <div class="panel-header">
+              <h2 class="serif-display">Custom Log Line Ingestion</h2>
+            </div>
+            <p class="muted mb-10">Paste a raw SSH syslog line, Nginx combined access log line, or JSON event to test parsing and detection live.</p>
+            <div class="ingest-form">
+              <textarea id="raw-ingest-input" rows="3" placeholder='Example: 198.51.100.99 - - [26/Dec/2026:12:00:00 +0000] "GET /login?user=%27%20OR%201=1-- HTTP/1.1" 500 120 "-" "sqlmap/1.8"'></textarea>
+              <div class="ingest-controls">
+                <select id="raw-ingest-parser">
+                  <option value="auto">auto detect</option>
+                  <option value="auth">auth syslog</option>
+                  <option value="nginx">nginx access</option>
+                  <option value="suricata">suricata eve json</option>
+                  <option value="jsonl">generic json</option>
+                </select>
+                <button class="btn btn-primary" id="btn-ingest-raw" type="button">Ingest Line(s)</button>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <!-- PIPELINE VIEW -->
+        <section id="view-pipeline" class="view">
+          <div class="section-toolbar">
+            <div>
+              <h1 class="serif-display">Alert Pipeline &amp; Sources</h1>
+              <p class="muted" id="pipeline-meta">Inspect configured sinks, retention schedule, IP suppression, shippers, and delivery history.</p>
+            </div>
+            <button class="btn btn-primary" id="btn-test-alert" type="button">Send Test Alert</button>
+          </div>
+
+          <div id="channels-grid" class="card-grid-sm"></div>
+
+          <article class="panel mt-18 hidden" id="webhook-settings-panel">
+            <div class="panel-header">
+              <h2 class="serif-display">Webhook &amp; Notification Settings</h2>
+              <span class="meta-sub">Leave URL or secret blank to keep existing value</span>
+            </div>
+            <form id="webhook-settings-form" class="settings-grid">
+              <div>
+                <label for="wh-discord">Discord Webhook URL <span class="meta-sub-xs" id="wh-discord-state"></span></label>
+                <div class="field-inline">
+                  <input id="wh-discord" type="url" placeholder="https://discord.com/api/webhooks/..." />
+                  <label class="check-label"><input type="checkbox" id="wh-clear-discord" /> clear</label>
+                </div>
+              </div>
+              <div>
+                <label for="wh-slack">Slack Webhook URL <span class="meta-sub-xs" id="wh-slack-state"></span></label>
+                <div class="field-inline">
+                  <input id="wh-slack" type="url" placeholder="https://hooks.slack.com/services/..." />
+                  <label class="check-label"><input type="checkbox" id="wh-clear-slack" /> clear</label>
+                </div>
+              </div>
+              <div>
+                <label for="wh-generic">Generic Webhook URL <span class="meta-sub-xs" id="wh-generic-state"></span></label>
+                <div class="field-inline">
+                  <input id="wh-generic" type="url" placeholder="https://example.com/siem-hook" />
+                  <label class="check-label"><input type="checkbox" id="wh-clear-generic" /> clear</label>
+                </div>
+              </div>
+              <div>
+                <label for="wh-secret">Generic HMAC Secret <span class="meta-sub-xs" id="wh-secret-state"></span></label>
+                <div class="field-inline">
+                  <input id="wh-secret" type="password" placeholder="Optional HMAC-SHA256 signing secret" />
+                  <label class="check-label"><input type="checkbox" id="wh-clear-secret" /> clear</label>
+                </div>
+              </div>
+              <div>
+                <label for="wh-teams">MS Teams Webhook URL <span class="meta-sub-xs" id="wh-teams-state"></span></label>
+                <div class="field-inline">
+                  <input id="wh-teams" type="url" placeholder="https://outlook.office.com/webhook/..." />
+                  <label class="check-label"><input type="checkbox" id="wh-clear-teams" /> clear</label>
+                </div>
+              </div>
+              <div>
+                <label for="wh-tg-token">Telegram Bot Token / Chat ID <span class="meta-sub-xs" id="wh-tg-state"></span></label>
+                <div class="field-inline">
+                  <input id="wh-tg-token" type="password" placeholder="Bot token" />
+                  <input id="wh-tg-chat" type="text" placeholder="Chat ID" />
+                  <label class="check-label"><input type="checkbox" id="wh-clear-tg" /> clear</label>
+                </div>
+              </div>
+              <div>
+                <label for="wh-smtp-host">SMTP Host / To Email <span class="meta-sub-xs" id="wh-smtp-state"></span></label>
+                <div class="field-inline">
+                  <input id="wh-smtp-host" type="text" placeholder="smtp.example.com" />
+                  <input id="wh-smtp-to" type="text" placeholder="soc@example.com" />
+                  <label class="check-label"><input type="checkbox" id="wh-clear-smtp" /> clear</label>
+                </div>
+              </div>
+              <div>
+                <label for="wh-smtp-user">SMTP User / Password (TLS :587)</label>
+                <div class="field-inline">
+                  <input id="wh-smtp-user" type="text" placeholder="SMTP username (optional)" />
+                  <input id="wh-smtp-pass" type="password" placeholder="SMTP password" />
+                </div>
+              </div>
+              <div>
+                <label for="wh-min-sev">Minimum Alert Severity</label>
+                <select id="wh-min-sev">
+                  <option value="low">low</option>
+                  <option value="medium">medium</option>
+                  <option value="high">high</option>
+                  <option value="critical">critical</option>
+                </select>
+              </div>
+              <div class="settings-actions">
+                <label class="check-label"><input type="checkbox" id="wh-dry-run" /> Dry-run previews when unconfigured</label>
+                <button class="btn btn-primary btn-sm" type="submit">Save Webhook Settings</button>
+              </div>
+            </form>
+          </article>
+
+          <article class="panel mt-18">
+            <div class="panel-header">
+              <h2 class="serif-display">IP / CIDR Allowlist &amp; Alert Suppression</h2>
+              <span class="filter-count" id="suppressed-count-label">0 alerts suppressed</span>
+            </div>
+            <form id="allowlist-form" class="inline-form hidden">
+              <input id="allow-cidr" type="text" placeholder="IP or CIDR (e.g. 10.0.0.0/8 or 192.0.2.10)" required />
+              <select id="allow-rule">
+                <option value="*">All rules (*)</option>
+              </select>
+              <input id="allow-reason" type="text" placeholder="Reason (e.g. Office VPN / uptime monitor)" maxlength="240" />
+              <button class="btn btn-primary btn-sm" type="submit">Add Suppression</button>
+            </form>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>IP / CIDR</th>
+                    <th>Rule Scope</th>
+                    <th>Reason</th>
+                    <th>Added By</th>
+                    <th>Added</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="allowlist-table-body"></tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="panel mt-18">
+            <div class="panel-header">
+              <h2 class="serif-display">Connect Log Sources (Multi-OS Shippers)</h2>
+              <div class="tab-pills" id="shipper-tabs">
+                <button class="pill-btn active" data-os="linux" type="button">Linux</button>
+                <button class="pill-btn" data-os="windows" type="button">Windows</button>
+                <button class="pill-btn" data-os="docker" type="button">Docker</button>
+                <button class="pill-btn" data-os="curl" type="button">cURL</button>
+              </div>
+            </div>
+            <p class="muted mb-10">Generate an <code>ingest</code>-only API key in <strong>Access</strong>, then run the command below on any host or container:</p>
+            <pre id="shipper-snippet" class="code-block"></pre>
+            <div class="triage-actions mt-10">
+              <button class="btn btn-ghost btn-sm" id="btn-copy-shipper" type="button">Copy Command</button>
+            </div>
+          </article>
+
+          <article class="panel mt-18">
+            <div class="panel-header">
+              <h2 class="serif-display">Log Source Heartbeats</h2>
+              <span class="filter-count" id="heartbeat-threshold-label">Disabled</span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Host</th>
+                    <th>Source Type</th>
+                    <th>Events Seen</th>
+                    <th>Last Seen</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="heartbeats-table-body"></tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="panel mt-18">
+            <div class="panel-header">
+              <h2 class="serif-display">Webhook Delivery Audit Log</h2>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table clickable">
+                <thead>
+                  <tr>
+                    <th>Time</th>
+                    <th>Channel</th>
+                    <th>Alert ID</th>
+                    <th>Status</th>
+                    <th>HTTP</th>
+                    <th>Attempts</th>
+                    <th>Latency</th>
+                    <th>Details</th>
+                  </tr>
+                </thead>
+                <tbody id="deliveries-table-body"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- ADMIN: ACCESS & AUDIT VIEW -->
+        <section id="view-admin" class="view">
+          <div class="view-heading">
+            <h1 class="serif-display">Access Control &amp; Audit Trail</h1>
+            <p class="muted">Manage team accounts, scoped log-shipper API keys, online backups, and security audit history.</p>
+          </div>
+
+          <div class="grid-2-equal">
+            <article class="panel">
+              <div class="panel-header">
+                <h2 class="serif-display">Team Users &amp; RBAC</h2>
+              </div>
+              <form id="create-user-form" class="inline-form">
+                <input id="new-user-name" type="text" placeholder="username" required minlength="3" maxlength="40" />
+                <input id="new-user-pass" type="password" placeholder="password (8+ chars)" required minlength="8" />
+                <select id="new-user-role">
+                  <option value="viewer">viewer</option>
+                  <option value="analyst" selected>analyst</option>
+                  <option value="admin">admin</option>
+                </select>
+                <button class="btn btn-primary btn-sm" type="submit">Add User</button>
+              </form>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Username</th>
+                      <th>Role</th>
+                      <th>Status</th>
+                      <th>Last Login</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="users-table-body"></tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-header">
+                <h2 class="serif-display">Scoped API Keys</h2>
+              </div>
+              <form id="create-key-form" class="inline-form">
+                <input id="new-key-name" type="text" placeholder="e.g. prod-web-01 forwarder" required maxlength="80" />
+                <label class="check-label"><input type="checkbox" id="scope-ingest" checked /> ingest</label>
+                <label class="check-label"><input type="checkbox" id="scope-read" /> read</label>
+                <label class="check-label"><input type="checkbox" id="scope-admin" /> admin</label>
+                <button class="btn btn-primary btn-sm" type="submit">Generate Key</button>
+              </form>
+              <div id="new-key-banner" class="info-banner hidden"></div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Name</th>
+                      <th>Prefix</th>
+                      <th>Scopes</th>
+                      <th>Status</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="keys-table-body"></tbody>
+                </table>
+              </div>
+            </article>
+          </div>
+
+          <article class="panel mt-18">
+            <div class="panel-header">
+              <h2 class="serif-display">Database Backup &amp; Metrics</h2>
+              <div class="row-actions">
+                <a class="btn btn-ghost btn-sm" href="/metrics" target="_blank" rel="noopener">Prometheus /metrics</a>
+                <button class="btn btn-primary btn-sm" id="btn-db-backup" type="button">Create SQLite Backup</button>
+              </div>
+            </div>
+            <p class="muted" id="backup-feedback">Run a safe online SQLite snapshot into <code>data/backups/</code> without stopping ingestion.</p>
+          </article>
+
+          <article class="panel mt-18">
+            <div class="panel-header">
+              <h2 class="serif-display">Security &amp; Admin Audit Trail</h2>
+              <span class="filter-count" id="audit-total-label">0 entries</span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Time</th>
+                    <th>Actor</th>
+                    <th>IP</th>
+                    <th>Action</th>
+                    <th>Target</th>
+                    <th>Details</th>
+                  </tr>
+                </thead>
+                <tbody id="audit-table-body"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Slide-over Alert Triage Drawer -->
+  <div id="drawer-backdrop" class="backdrop hidden"></div>
+  <aside id="alert-drawer" class="drawer hidden" aria-label="Alert Triage">
+    <div class="drawer-header">
+      <div>
+        <div id="drawer-severity-badge" class="badge"></div>
+        <h2 id="drawer-title" class="serif-display">Alert Detail</h2>
+      </div>
+      <button id="drawer-close" class="icon-btn" type="button" aria-label="Close">&times;</button>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+  </aside>
+
+  <!-- Generic Modal -->
+  <div id="modal-backdrop" class="backdrop hidden"></div>
+  <div id="detail-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="drawer-header">
+      <h2 id="modal-title" class="serif-display">Details</h2>
+      <button id="modal-close" class="icon-btn" type="button" aria-label="Close">&times;</button>
+    </div>
+    <div class="modal-body">
+      <pre id="modal-content" class="code-block"></pre>
+    </div>
+  </div>
+
+  <!-- Custom YAML Rule Modal -->
+  <div id="rule-modal-backdrop" class="backdrop hidden"></div>
+  <div id="rule-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="drawer-header">
+      <h2 class="serif-display">Create Custom Detection Rule (YAML)</h2>
+      <button id="rule-modal-close" class="icon-btn" type="button" aria-label="Close">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div id="rule-modal-error" class="alert-banner hidden"></div>
+      <div id="rule-backtest-box" class="info-banner hidden"></div>
+      <textarea id="rule-yaml-editor" class="yaml-editor" rows="16" spellcheck="false"></textarea>
+      <div class="triage-actions mt-10">
+        <button class="btn btn-ghost btn-sm" id="rule-modal-backtest" type="button">Backtest on History</button>
+        <button class="btn btn-ghost btn-sm" id="rule-modal-cancel" type="button">Cancel</button>
+        <button class="btn btn-primary btn-sm" id="rule-modal-save" type="button">Validate &amp; Save Rule</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

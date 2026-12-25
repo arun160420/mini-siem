@@ -1,0 +1,26 @@
+id: net_port_scan
+title: Network Port Scan Detected
+description: Detects a single source IP probing 6 or more distinct destination ports within 60 seconds.
+severity: medium
+type: threshold
+enabled: true
+group_by: src_ip
+distinct_field: dst_port
+window_seconds: 60
+threshold: 6
+cooldown_seconds: 180
+mitre:
+  tactic: Discovery (TA0007)
+  technique: T1046 - Network Service Discovery
+tags:
+  - network
+  - scan
+conditions:
+  - field: source_type
+    op: in
+    value:
+      - network
+      - suricata
+  - field: dst_port
+    op: exists
+    value: true

@@ -1,0 +1,29 @@
+id: github_audit_risky_action
+title: GitHub Audit Risky Security Change
+description: Detects sensitive GitHub org/repo audit events (branch protection removal, repo deletion, hook removal, or secret scanning disabled).
+severity: high
+type: match
+enabled: true
+group_by: user
+cooldown_seconds: 120
+mitre:
+  tactic: Defense Evasion / Persistence
+  technique: "T1562 - Impair Defenses"
+tags:
+  - cloud
+  - github
+  - supply-chain
+conditions:
+  - field: source_type
+    op: equals
+    value: github
+  - field: event_action
+    op: in
+    value:
+      - protected_branch.destroy
+      - repo.destroy
+      - org.add_member
+      - org.update_member
+      - hook.destroy
+      - secret_scanning.disable
+      - repo.access

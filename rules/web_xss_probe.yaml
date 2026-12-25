@@ -1,0 +1,22 @@
+id: web_xss_probe
+title: Web Cross-Site Scripting (XSS) Probe
+description: Detects script tags, inline event handlers, and javascript URI payloads in HTTP requests.
+severity: medium
+type: match
+enabled: true
+group_by: src_ip
+cooldown_seconds: 90
+mitre:
+  tactic: Initial Access (TA0001)
+  technique: T1190 - Exploit Public-Facing Application
+tags:
+  - web
+  - owasp
+  - xss
+conditions:
+  - field: source_type
+    op: equals
+    value: web
+  - field: http_path
+    op: regex
+    value: '(<script[^>]*>|javascript:|onerror\s*=|onload\s*=|document\.cookie|<svg[^>]+onload)'

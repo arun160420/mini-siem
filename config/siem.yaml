@@ -1,0 +1,41 @@
+server:
+  host: "127.0.0.1"
+  port: 8080
+  max_body_bytes: 2097152  # 2 MiB max request body
+  prod_mode: false         # Set true in production to disable Simulator & Reset Lab endpoints
+  secure_cookies: false    # Set true when served over HTTPS (or behind TLS reverse proxy)
+
+auth:
+  session_ttl_hours: 24
+  login_max_attempts: 8
+  login_window_seconds: 300
+
+storage:
+  db_path: "data/siem.db"
+  retention_days: 30
+  prune_interval_minutes: 60
+
+detection:
+  rules_dir: "rules"
+  default_cooldown_seconds: 120
+  max_window_seconds: 3600
+
+alerting:
+  console: true
+  jsonl_enabled: true
+  jsonl_path: "data/alerts.jsonl"
+  min_severity: "low"  # low | medium | high | critical
+  webhooks:
+    timeout_seconds: 5
+    max_retries: 2
+    dry_run_when_unconfigured: true
+
+collector:
+  poll_interval_seconds: 1.0
+  offsets_path: "data/tailer_offsets.json"
+  start_at_end: true  # Only applies when no saved offset exists for a file
+  watch_files: []
+  syslog_udp:
+    enabled: false
+    host: "127.0.0.1"
+    port: 1514

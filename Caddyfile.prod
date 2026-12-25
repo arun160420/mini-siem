@@ -1,0 +1,17 @@
+{$SIEM_DOMAIN:localhost} {
+	encode gzip zstd
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+
+	request_body {
+		max_size 2MB
+	}
+
+	reverse_proxy siem:8080 {
+		header_up X-Forwarded-Proto {scheme}
+		flush_interval -1
+	}
+}

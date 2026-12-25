@@ -1,0 +1,8 @@
+# Optional Suricata local rules for the Mini Home-Lab SIEM (`docker compose --profile ids up`).
+# Scope: lab/internal traffic only. Tune HOME_NET in your suricata.yaml before running.
+
+alert tcp any any -> $HOME_NET 22 (msg:"LAB SSH Brute Force Inbound"; flags:S; threshold: type threshold, track by_src, count 5, seconds 60; classtype:attempted-recon; sid:9000001; rev:1;)
+alert http any any -> $HOME_NET any (msg:"LAB SQL Injection UNION SELECT Probe"; content:"union"; nocase; content:"select"; nocase; distance:0; within:30; classtype:web-application-attack; sid:9000002; rev:1;)
+alert http any any -> $HOME_NET any (msg:"LAB Path Traversal Dot-Dot-Slash"; content:"../"; classtype:web-application-attack; sid:9000003; rev:1;)
+alert http any any -> $HOME_NET any (msg:"LAB Nmap/Sqlmap/Nikto User-Agent"; http.user_agent; pcre:"/(sqlmap|nikto|nuclei|gobuster|ffuf)/i"; classtype:web-application-recon; sid:9000004; rev:1;)
+alert tcp any any -> $HOME_NET any (msg:"LAB Potential SYN Scan"; flags:S; threshold: type threshold, track by_src, count 20, seconds 10; classtype:attempted-recon; sid:9000005; rev:1;)

@@ -1,0 +1,26 @@
+id: cloudflare_waf_block_burst
+title: Cloudflare WAF / Rate-Limit Block Burst
+description: Detects 10 or more HTTP 403/429 blocks from the same client IP at the Cloudflare edge within 60 seconds.
+severity: medium
+type: threshold
+enabled: true
+group_by: src_ip
+window_seconds: 60
+threshold: 10
+cooldown_seconds: 180
+mitre:
+  tactic: Initial Access / Impact
+  technique: "T1190 - Exploit Public-Facing Application"
+tags:
+  - cloud
+  - cloudflare
+  - waf
+conditions:
+  - field: source_type
+    op: equals
+    value: cloudflare
+  - field: http_status
+    op: in
+    value:
+      - 403
+      - 429

@@ -1,0 +1,31 @@
+id: cloud_iam_priv_esc
+title: AWS CloudTrail IAM / Logging Tamper
+description: Detects high-risk AWS CloudTrail actions such as creating access keys, attaching IAM policies, or disabling CloudTrail logging.
+severity: critical
+type: match
+enabled: true
+group_by: src_ip
+cooldown_seconds: 120
+mitre:
+  tactic: Privilege Escalation / Defense Evasion
+  technique: "T1098 - Account Manipulation"
+tags:
+  - cloud
+  - aws
+  - cloudtrail
+  - iam
+conditions:
+  - field: source_type
+    op: equals
+    value: cloudtrail
+  - field: event_action
+    op: in
+    value:
+      - CreateAccessKey
+      - AttachUserPolicy
+      - AttachRolePolicy
+      - PutUserPolicy
+      - PutRolePolicy
+      - CreateLoginProfile
+      - StopLogging
+      - DeleteTrail

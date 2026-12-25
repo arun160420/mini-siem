@@ -1,0 +1,25 @@
+id: win_new_service
+title: Suspicious Windows Service Installation
+description: Detects Event ID 7045 service installations pointing to temp/user directories or inline command interpreters.
+severity: medium
+type: match
+enabled: true
+group_by: host
+cooldown_seconds: 120
+mitre:
+  tactic: Persistence (TA0003)
+  technique: "T1543.003 - Create or Modify System Process: Windows Service"
+tags:
+  - windows
+  - persistence
+  - service
+conditions:
+  - field: source_type
+    op: equals
+    value: windows
+  - field: event_action
+    op: equals
+    value: win_service_installed
+  - field: metadata.image_path
+    op: regex
+    value: '(\\temp\\|\\appdata\\|\\public\\|cmd\.exe\s*/c|powershell(\.exe)?\s+)'

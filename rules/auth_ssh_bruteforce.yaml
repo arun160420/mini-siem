@@ -1,0 +1,26 @@
+id: auth_ssh_bruteforce
+title: SSH Brute-Force Attempt
+description: Detects 5 or more failed SSH authentication attempts from the same source IP within 2 minutes.
+severity: high
+type: threshold
+enabled: true
+group_by: src_ip
+window_seconds: 120
+threshold: 5
+cooldown_seconds: 180
+mitre:
+  tactic: Credential Access (TA0006)
+  technique: "T1110.001 - Brute Force: Password Guessing"
+tags:
+  - auth
+  - ssh
+  - bruteforce
+conditions:
+  - field: source_type
+    op: equals
+    value: auth
+  - field: event_action
+    op: in
+    value:
+      - ssh_login_failed
+      - ssh_invalid_user

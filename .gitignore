@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Runtime data & secrets
+.env
+data/
+*.db
+*.db-shm
+*.db-wal
+*.jsonl
+logs/
+!sample_logs/*.jsonl
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

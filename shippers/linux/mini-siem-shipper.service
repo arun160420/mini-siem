@@ -1,0 +1,18 @@
+[Unit]
+Description=Mini-SIEM Linux Log Shipper
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=/etc/mini-siem-shipper.env
+ExecStart=/usr/local/bin/ship_logs.sh auth /var/log/auth.log
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

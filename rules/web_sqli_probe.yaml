@@ -1,0 +1,22 @@
+id: web_sqli_probe
+title: Web SQL Injection Probe
+description: Detects common SQL injection patterns in decoded HTTP request paths and query strings.
+severity: high
+type: match
+enabled: true
+group_by: src_ip
+cooldown_seconds: 90
+mitre:
+  tactic: Initial Access (TA0001)
+  technique: T1190 - Exploit Public-Facing Application
+tags:
+  - web
+  - owasp
+  - sqli
+conditions:
+  - field: source_type
+    op: equals
+    value: web
+  - field: http_path
+    op: regex
+    value: '(union(\s|%20|\+)+(all(\s|%20|\+)+)?select|(\x27|%27)\s*(or|and)\s+[\w\x27]+\s*=|sleep\(\d+\)|benchmark\(|information_schema|waitfor\s+delay|;\s*drop\s+table)'

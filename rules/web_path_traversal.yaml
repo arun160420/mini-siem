@@ -1,0 +1,22 @@
+id: web_path_traversal
+title: Web Path Traversal / Sensitive File Probe
+description: Detects directory traversal sequences or requests targeting sensitive system and application files.
+severity: high
+type: match
+enabled: true
+group_by: src_ip
+cooldown_seconds: 90
+mitre:
+  tactic: Discovery (TA0007)
+  technique: T1083 - File and Directory Discovery
+tags:
+  - web
+  - lfi
+  - traversal
+conditions:
+  - field: source_type
+    op: equals
+    value: web
+  - field: http_path
+    op: regex
+    value: '(\.\./|\.\.\\|/etc/passwd|/etc/shadow|/\.env\b|/\.git/config|wp-config\.php|/proc/self/environ)'

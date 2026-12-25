@@ -1,0 +1,56 @@
+# Production self-hosted deployment with automatic HTTPS via Caddy.
+# Usage:
+#   cp .env.example .env   # set SIEM_DOMAIN, SIEM_ADMIN_USER/PASSWORD (or use browser setup), webhooks
+#   docker compose -f docker-compose.prod.yml up --build -d
+
+services:
+  siem:
+    build: .
+    container_name: mini-siem-prod
+    restart: unless-stopped
+    expose:
+      - "8080"
+    environment:
+      SIEM_HOST: "0.0.0.0"
+      SIEM_PORT: "8080"
+      SIEM_PROD_MODE: "true"
+      SIEM_SECURE_COOKIES: "true"
+      SIEM_DB_PATH: "/app/data/siem.db"
+      SIEM_ALERTS_JSONL: "/app/data/alerts.jsonl"
+      SIEM_OFFSETS_PATH: "/app/data/tailer_offsets.json"
+      SIEM_SESSION_TTL_HOURS: "${SIEM_SESSION_TTL_HOURS:-24}"
+      SIEM_ADMIN_USER: "${SIEM_ADMIN_USER:-}"
+      SIEM_ADMIN_PASSWORD: "${SIEM_ADMIN_PASSWORD:-}"
+      SIEM_WATCH_FILES: "${SIEM_WATCH_FILES:-}"
+      SIEM_RETENTION_DAYS: "${SIEM_RETENTION_DAYS:-30}"
+      SIEM_PRUNE_INTERVAL_MINUTES: "${SIEM_PRUNE_INTERVAL_MINUTES:-60}"
+      DISCORD_WEBHOOK_URL: "${DISCORD_WEBHOOK_URL:-}"
+      SLACK_WEBHOOK_URL: "${SLACK_WEBHOOK_URL:-}"
+      GENERIC_WEBHOOK_URL: "${GENERIC_WEBHOOK_URL:-}"
+      GENERIC_WEBHOOK_SECRET: "${GENERIC_WEBHOOK_SECRET:-}"
+    volumes:
+      - ./data:/app/data
+      - ./rules:/app/rules:ro
+      - ./logs:/app/logs:ro
+    mem_limit: 256m
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: mini-siem-caddy
+    restart: unless-stopped
+    depends_on:
+      - siem
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      SIEM_DOMAIN: "${SIEM_DOMAIN:-localhost}"
+    volumes:
+      - ./Caddyfile.prod:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    mem_limit: 128m
+
+volumes:
+  caddy_data:
+  caddy_config:

@@ -1,0 +1,22 @@
+id: auth_sudo_privesc
+title: Suspicious Sudo Privilege Escalation
+description: Flags unauthorized sudo attempts or high-risk root commands (shadow access, shell escapes, chmod +s, or remote script piping).
+severity: high
+type: match
+enabled: true
+group_by: user
+cooldown_seconds: 120
+mitre:
+  tactic: Privilege Escalation (TA0004)
+  technique: T1548.003 - Sudo and Sudo Caching
+tags:
+  - auth
+  - sudo
+  - linux
+any_conditions:
+  - field: event_action
+    op: equals
+    value: sudo_failed
+  - field: metadata.command
+    op: regex
+    value: '(/etc/shadow|chmod\s+\+s|useradd|usermod\s+-aG\s+(sudo|wheel|root)|nc\s+-e|/bin/(ba)?sh|curl\s+.*\|\s*(ba)?sh)'

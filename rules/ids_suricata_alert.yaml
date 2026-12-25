@@ -1,0 +1,28 @@
+id: ids_suricata_alert
+title: Suricata IDS Signature Match
+description: Promotes high-value Suricata EVE JSON alerts directly into the SIEM alert triage queue.
+severity: high
+type: match
+enabled: true
+group_by: src_ip
+cooldown_seconds: 120
+mitre:
+  tactic: Detection Signal
+  technique: T1040 - Network Sniffing / IDS Telemetry
+tags:
+  - suricata
+  - ids
+  - network
+conditions:
+  - field: source_type
+    op: equals
+    value: suricata
+  - field: event_action
+    op: equals
+    value: ids_alert
+  - field: severity
+    op: in
+    value:
+      - medium
+      - high
+      - critical

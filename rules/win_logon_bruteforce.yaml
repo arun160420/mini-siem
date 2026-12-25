@@ -1,0 +1,24 @@
+id: win_logon_bruteforce
+title: Windows Logon Brute-Force Attempt
+description: Detects 5 or more Windows Event ID 4625 failed logons from the same source IP within 2 minutes.
+severity: high
+type: threshold
+enabled: true
+group_by: src_ip
+window_seconds: 120
+threshold: 5
+cooldown_seconds: 180
+mitre:
+  tactic: Credential Access (TA0006)
+  technique: "T1110.001 - Brute Force: Password Guessing"
+tags:
+  - windows
+  - rdp
+  - bruteforce
+conditions:
+  - field: source_type
+    op: equals
+    value: windows
+  - field: event_action
+    op: equals
+    value: win_logon_failed

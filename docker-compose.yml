@@ -1,0 +1,48 @@
+services:
+  siem:
+    build: .
+    container_name: mini-siem-core
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      SIEM_HOST: "0.0.0.0"
+      SIEM_PORT: "8080"
+      SIEM_DB_PATH: "/app/data/siem.db"
+      SIEM_ALERTS_JSONL: "/app/data/alerts.jsonl"
+      SIEM_OFFSETS_PATH: "/app/data/tailer_offsets.json"
+      SIEM_PROD_MODE: "${SIEM_PROD_MODE:-false}"
+      SIEM_SECURE_COOKIES: "${SIEM_SECURE_COOKIES:-false}"
+      SIEM_SESSION_TTL_HOURS: "${SIEM_SESSION_TTL_HOURS:-24}"
+      SIEM_ADMIN_USER: "${SIEM_ADMIN_USER:-}"
+      SIEM_ADMIN_PASSWORD: "${SIEM_ADMIN_PASSWORD:-}"
+      SIEM_WATCH_FILES: "${SIEM_WATCH_FILES:-/app/logs/auth.log::auth,/app/logs/access.log::nginx,/app/logs/eve.json::suricata}"
+      SIEM_RETENTION_DAYS: "${SIEM_RETENTION_DAYS:-30}"
+      SIEM_PRUNE_INTERVAL_MINUTES: "${SIEM_PRUNE_INTERVAL_MINUTES:-60}"
+      DISCORD_WEBHOOK_URL: "${DISCORD_WEBHOOK_URL:-}"
+      SLACK_WEBHOOK_URL: "${SLACK_WEBHOOK_URL:-}"
+      GENERIC_WEBHOOK_URL: "${GENERIC_WEBHOOK_URL:-}"
+      GENERIC_WEBHOOK_SECRET: "${GENERIC_WEBHOOK_SECRET:-}"
+      SIEM_API_KEY: "${SIEM_API_KEY:-}"
+    volumes:
+      - ./data:/app/data
+      - ./rules:/app/rules:ro
+      - ./logs:/app/logs:ro
+    mem_limit: 256m
+
+  # Optional network IDS sensor (Linux hosts or Docker labs):
+  # Run with: docker compose --profile ids up -d
+  suricata:
+    image: jasonish/suricata:7.0
+    container_name: mini-siem-suricata
+    profiles: ["ids"]
+    restart: unless-stopped
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+      - SYS_NICE
+    command: ["-i", "eth0", "-S", "/etc/suricata/rules/local.rules", "-l", "/var/log/suricata"]
+    volumes:
+      - ./config/suricata/local.rules:/etc/suricata/rules/local.rules:ro
+      - ./logs:/var/log/suricata
+    mem_limit: 512m
