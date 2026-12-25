@@ -96,7 +96,7 @@ docker compose -f docker-compose.prod.yml up --build -d
 ### Cloud Docker Hosts (Persistent Disk)
 Ready-to-use manifests are included for managed container hosts:
 - **Railway:** [railway.json](railway.json) — connect this GitHub repo, attach a volume mounted at `/app/data`, and set `SIEM_PROD_MODE=true`, `SIEM_SECURE_COOKIES=true`.
-- **Render:** [render.yaml](render.yaml) — create a new **Blueprint** from this GitHub repo (attaches a 1 GB persistent disk at `/app/data` with HTTPS + healthcheck).
+- **Render:** [render.yaml](render.yaml) — create a new **Blueprint** from this GitHub repo (uses the **free tier** with HTTPS + healthcheck; ephemeral disk resets on sleep/redeploy — upgrade to `plan: starter` + a 1 GB disk at `/app/data` for persistent production logs).
 - **Fly.io:** [fly.toml](fly.toml) — run `fly launch --no-deploy --copy-config`, `fly volumes create siem_data --size 1`, then `fly deploy`.
 
 ### Forwarding Logs with a Scoped `ingest` API Key

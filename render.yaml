@@ -2,20 +2,18 @@ services:
   - type: web
     name: mini-siem
     runtime: docker
-    plan: starter
+    plan: free
     healthCheckPath: /api/health
     autoDeploy: true
-    disk:
-      name: siem-data
-      mountPath: /app/data
-      sizeGB: 1
     envVars:
       - key: SIEM_HOST
         value: "0.0.0.0"
       - key: SIEM_PORT
         value: "8080"
+      # Free tier has ephemeral disk (resets on sleep/redeploy) — great for demos & portfolio previews.
+      # For persistent production logs, upgrade to plan: starter and add a 1 GB disk at /app/data.
       - key: SIEM_PROD_MODE
-        value: "true"
+        value: "false"
       - key: SIEM_SECURE_COOKIES
         value: "true"
       - key: SIEM_DB_PATH
